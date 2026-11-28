@@ -75,7 +75,7 @@ print(correlation_matrix)
 
 corr_abs = correlation_matrix.where(~np.triu(np.ones(correlation_matrix.shape), k=1).astype(bool)).stack().abs()
 # Ignore the diagonal and sort the remaining pairs.
-strongest_pairs = corr_abs[corr_abs.index.get_level_values(0) != corr_abs.index.get_level_values(1)].sort_values(ascending=False)
+strongest_pairs = corr_abs[corr_abs.index.get_level_values(0) != corr_abs.index.get_level_values(1)].sort_values(ascending=False) # type: ignore
 print("\nTop two absolute off-diagonal correlations:")
 print(strongest_pairs.head(2))
 
@@ -89,13 +89,13 @@ plt.close()
 # Single-variable plots.
 fig, axes = plt.subplots(2, 2, figsize=(14, 10))
 
-sns.histplot(df_clean["age"], bins=25, kde=True, ax=axes[0, 0])
+sns.histplot(df_clean["age"], bins=25, kde=True, ax=axes[0, 0]) # type: ignore
 axes[0, 0].set_title("Age distribution")
 
 sns.boxplot(x=df_clean["age"], ax=axes[0, 1])
 axes[0, 1].set_title("Age boxplot")
 
-sns.histplot(df_clean["fare"], bins=30, kde=True, ax=axes[1, 0])
+sns.histplot(df_clean["fare"], bins=30, kde=True, ax=axes[1, 0]) # type: ignore
 axes[1, 0].set_title("Fare distribution")
 
 sns.boxplot(x=df_clean["fare"], ax=axes[1, 1])
@@ -107,9 +107,9 @@ plt.close()
 
 # Save the two histograms separately for easy review.
 fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-sns.histplot(df_clean["age"], bins=25, kde=True, ax=axes[0])
+sns.histplot(df_clean["age"], bins=25, kde=True, ax=axes[0]) # type: ignore
 axes[0].set_title("Age histogram")
-sns.histplot(df_clean["fare"], bins=30, kde=True, ax=axes[1])
+sns.histplot(df_clean["fare"], bins=30, kde=True, ax=axes[1]) # type: ignore
 axes[1].set_title("Fare histogram")
 plt.tight_layout()
 plt.savefig(BASE_DIR / "histograms.png", dpi=200)

@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parent
 DOCS_DIR = ROOT / "docs"
 COLLECTION_NAME = "zepto_policies"
 VECTOR_STORE_PATH = ROOT / "chroma_store"
+# Questions whose best-matching policy document is farther than this cosine distance
+# are treated as out of scope. Calibrate with eval_retrieval.py (it prints distances).
+RELEVANCE_MAX_DISTANCE = float(os.getenv("RELEVANCE_MAX_DISTANCE", "0.82"))
 
 PROMPT_TEMPLATE = """Role: You are a Zepto customer support assistant.
 Context: Use only the policy excerpts supplied below.
@@ -73,30 +76,27 @@ class PolicyAssistant:
             ids.append(doc_path.name)
         self.collection.add(documents=docs, ids=ids)
 
-    def classify_intent(self, query: str) -> str:
-        q = query.lower()
-        policy_keywords = (
-            "delivery",
-            "return",
-            "refund",
-            "membership",
-            "tracking",
-            "cancel",
-            "gift card",
-            "support hours",
-        )
-        return "policy_question" if any(keyword in q for keyword in policy_keywords) else "general_question"
-
     def retrieve_chunks(self, query: str, top_k: int = 3) -> list[dict[str, Any]]:
         query_embedding = self.embedding_model.encode(query).tolist()
         results = self.collection.query(query_embeddings=[query_embedding], n_results=top_k)
         return [
-            {"id": doc_id, "document": text}
-            for doc_id, text in zip(results["ids"][0], results["documents"][0])
+            {"id": doc_id, "document": text, "distance": float(dist)}
+            for doc_id, text, dist in zip(
+                results["ids"][0], results["documents"][0], results["distances"][0] # type: ignore
+            )
         ]
 
+    def route(self, query: str, top_k: int = 3) -> tuple[str, float, list[dict[str, Any]]]:
+        """Retrieval-based routing: a question is in scope if a policy document is close enough."""
+        chunks = self.retrieve_chunks(query, top_k=top_k)
+        best = chunks[0]["distance"] if chunks else float("inf")
+        intent = "policy_question" if best <= RELEVANCE_MAX_DISTANCE else "general_question"
+        return intent, best, chunks
+
     def classify_intent_node(self, state: AgentState) -> AgentState:
-        state["intent"] = self.classify_intent(state["query"])
+        intent, _, chunks = self.route(state["query"])
+        state["intent"] = intent
+        state["top_chunks"] = chunks
         return state
 
     def route_decision(self, state: AgentState) -> str:
@@ -109,7 +109,7 @@ class PolicyAssistant:
         return state
 
     def retrieve_and_answer_node(self, state: AgentState) -> AgentState:
-        top_chunks = self.retrieve_chunks(state["query"], top_k=3)
+        top_chunks = state["top_chunks"] or self.retrieve_chunks(state["query"], top_k=3)
         state["top_chunks"] = top_chunks
         state["sources"] = [chunk["id"] for chunk in top_chunks]
 

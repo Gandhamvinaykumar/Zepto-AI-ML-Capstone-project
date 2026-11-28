@@ -178,10 +178,10 @@ if IMBLEARN_AVAILABLE:
     smote_model = ImbPipeline(
         steps=[
             ("preprocess", preprocessor),
-            ("smote", SMOTE(random_state=42)),
+            ("smote", SMOTE(random_state=42)), # type: ignore
             ("model", LogisticRegression(max_iter=2000, random_state=42)),
         ]
-    )
+    ) # type: ignore
 else:
     smote_name = "smote_fallback_balanced"
     smote_model = Pipeline(

@@ -1,0 +1,22 @@
+query,type,expected_docs,retrieved_top3,rank,routed_intent,best_distance
+What is the delivery fee for orders below INR 149?,policy,doc_01.txt,doc_01.txt;doc_05.txt;doc_03.txt,1,policy_question,0.483
+How much extra does priority delivery cost?,policy,doc_01.txt,doc_01.txt;doc_05.txt;doc_06.txt,1,policy_question,0.486
+Do you deliver outside the serviceable pin codes?,policy,doc_01.txt,doc_01.txt;doc_07.txt;doc_02.txt,1,policy_question,0.447
+How long do refunds take to reach my bank account?,policy,doc_02.txt,doc_02.txt;doc_06.txt;doc_08.txt,1,policy_question,0.52
+Can I return an opened shampoo bottle?,policy,doc_02.txt,doc_02.txt;doc_06.txt;doc_05.txt,1,policy_question,0.732
+How many days do I have to return packaged snacks?,policy,doc_02.txt,doc_02.txt;doc_06.txt;doc_05.txt,1,policy_question,0.459
+What does Zepto Pass+ cost per month?,policy,doc_03.txt,doc_03.txt;doc_01.txt;doc_08.txt,1,policy_question,0.252
+Will I get my money back if I cancel my membership mid-month?,policy,doc_03.txt,doc_03.txt;doc_05.txt;doc_02.txt,1,policy_question,0.588
+Where can I see live tracking of my order?,policy,doc_04.txt,doc_04.txt;doc_06.txt;doc_01.txt,1,policy_question,0.446
+My order has not moved for 25 minutes past the estimate. What should I do?,policy,doc_04.txt,doc_04.txt;doc_06.txt;doc_01.txt,1,policy_question,0.471
+Can I cancel my order after it is packed?,policy,doc_05.txt,doc_05.txt;doc_02.txt;doc_06.txt,1,policy_question,0.317
+What happens if the rider is unavailable for my packed order?,policy,doc_05.txt,doc_05.txt;doc_04.txt;doc_06.txt,1,policy_question,0.409
+I received a damaged item. How do I report it?,policy,doc_02.txt;doc_06.txt,doc_06.txt;doc_02.txt;doc_04.txt,1,policy_question,0.466
+Do I need a photo for a refund on a 1500 INR order?,policy,doc_06.txt,doc_06.txt;doc_02.txt;doc_05.txt,1,policy_question,0.616
+What denominations do gift cards come in?,policy,doc_07.txt,doc_07.txt;doc_01.txt;doc_03.txt,1,policy_question,0.479
+Can I use two gift cards in one purchase?,policy,doc_07.txt,doc_07.txt;doc_01.txt;doc_02.txt,1,policy_question,0.452
+Is there phone support?,policy,doc_08.txt,doc_08.txt;doc_04.txt;doc_03.txt,1,policy_question,0.652
+What are the support hours?,policy,doc_08.txt,doc_08.txt;doc_04.txt;doc_06.txt,1,policy_question,0.583
+What is the capital of France?,out_of_scope,,,n/a,general_question,0.965
+Write me a poem about tomatoes.,out_of_scope,,,n/a,general_question,0.911
+Who won the cricket world cup?,out_of_scope,,,n/a,general_question,0.986

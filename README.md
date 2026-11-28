@@ -50,6 +50,39 @@ python analytics/reload_pipeline_check.py
 
 The EDA script saves a local copy of the Titanic data, checks missing values and outliers, and creates the charts. The modeling script cleans the data, trains the classifiers and fare regressor, reports the metrics, and saves the selected pipeline to `analytics/best_model_pipeline.joblib`.
 
+## Evaluation
+
+All numbers below come from scripts in this repo and can be reproduced by running them.
+
+### Classical ML (Titanic, `analytics/`)
+
+- **Data:** 889 rows after cleaning. Dropped the `deck` column (77% missing) and the `alive` column, which leaks the target.
+- **Split:** stratified 80/20 holdout, `random_state=42`. Preprocessing (imputation, scaling, one-hot encoding) is inside each scikit-learn pipeline, so it is fitted on training data only.
+- **Class imbalance (holdout F1, Logistic Regression):** no handling 0.740, class weighting 0.779, SMOTE 0.758.
+- **5-fold stratified cross-validation** (`cv_validation.py`, results in `cv_results.csv`), mean +/- std:
+
+| Model | Accuracy | F1 | ROC-AUC |
+|---|---|---|---|
+| Majority-class baseline | 0.618 | 0.000 | 0.500 |
+| Logistic Regression | 0.819 +/- 0.018 | 0.755 +/- 0.030 | 0.863 +/- 0.020 |
+| Decision Tree | 0.831 +/- 0.022 | 0.767 +/- 0.038 | 0.867 +/- 0.031 |
+| Random Forest | 0.836 +/- 0.030 | 0.763 +/- 0.049 | 0.872 +/- 0.029 |
+
+All three models clearly beat the baseline. Their F1 differences are smaller than the fold-to-fold spread, so no model is clearly best on this dataset.
+
+- **Diagnostics** (`diagnostics.py`; class-weighted Logistic Regression, threshold 0.5): TN 95, FP 15, FN 15, TP 53 (precision = recall = F1 = 0.779). Raising the threshold to 0.7 gives precision 0.82 and recall 0.66; lowering it to 0.3 gives recall 0.88 and precision 0.65 (`pr_tradeoff.png`, `diagnostics_summary.csv`).
+- **Error analysis** (`error_slices.csv`): male recall is 0.44 against 0.98 for females, and 14 of the 15 missed survivors are men. Permutation importance ranks `adult_male`, `sibsp` and `pclass` highest (`feature_importance.csv`); `sex` and `adult_male` overlap, so their individual scores should be read with caution.
+
+### RAG support assistant (`support_assistant/`)
+
+- **Setup:** 8 policy documents, one chunk each, MiniLM embeddings in ChromaDB.
+- **Routing:** a question is in scope when its closest document is within a cosine distance of 0.82 (`RELEVANCE_MAX_DISTANCE`). In the test set, policy questions had a best distance of at most 0.732 and off-topic ones at least 0.911, and 0.82 sits in that gap.
+- **Test set** (`eval_retrieval.py`, results in `eval_results.csv`): 18 hand-written policy questions and 3 off-topic questions.
+  - Retrieval: top-1 correct on 18/18 (MRR 1.0).
+  - Routing: 18/18 policy questions answered, 3/3 off-topic questions rejected.
+- **Limitations:** the corpus is tiny, so perfect retrieval is expected. The threshold was chosen using the same 21 questions, and the off-topic questions are far from the policy domain. Near-miss off-topic questions (for example, other companies' delivery fees) have not been tested yet.
+- **History:** the first version used a keyword router, which wrongly rejected 6 of the 18 policy questions. Switching to retrieval-distance routing fixed all of them.
+
 ## Module 3: Support assistant
 
 ```bash
