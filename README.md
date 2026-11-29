@@ -11,7 +11,7 @@ The dependencies for all three parts are listed in the root `requirements.txt` f
 ## Setup
 
 ```bash
-cd "c:/Users/vv033/capstone project"
+cd  <project folder>
 pip install -r requirements.txt
 ```
 
